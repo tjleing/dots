@@ -66,3 +66,11 @@
 ;; (require 'compile).  Drop the fork once those land upstream.
 (package! jai-ts-mode
   :recipe (:host github :repo "tjleing/jai-ts-mode"))
+
+;; Codeberg returns 403 from some networks, so packages (or dependencies) whose
+;; MELPA recipe lives there are pinned to their emacsmirror copies on GitHub,
+;; as Doom's own :editor word-wrap module does for visual-fill-column.
+(package! visual-fill-column
+  :recipe (:host github :repo "emacsmirror/visual-fill-column"))
+(package! shift-number
+  :recipe (:host github :repo "emacsmirror/shift-number"))
