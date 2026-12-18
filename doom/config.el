@@ -131,6 +131,27 @@
         lsp-ui-doc-max-width 80
         lsp-ui-doc-max-height 20))
 
+;; Notebooks.  .ipynb files open as `# %%' scripts via jupytext (code-cells)
+;; and are converted back on save (outputs are dropped).  To run cells:
+;; M-x jupyter-run-repl, then M-x jupyter-repl-associate-buffer in the script.
+;; In org, use jupyter-python src blocks with a file header like
+;;   #+PROPERTY: header-args:jupyter-python :session NAME :kernel KERNEL
+(use-package! code-cells
+  :hook ((python-mode python-ts-mode) . code-cells-mode-maybe)
+  :config
+  (map! :map code-cells-mode-map
+        "M-p" #'code-cells-backward-cell
+        "M-n" #'code-cells-forward-cell
+        "C-c C-c" #'code-cells-eval
+        [remap jupyter-eval-line-or-region] #'code-cells-eval))
+
+;; Org 9.8 requires :pre-blank on drawers, which emacs-jupyter's RESULTS drawer
+;; lacks, so inserting results fails with (wrong-type-argument wholenump nil).
+;; Drop once https://github.com/emacs-jupyter/jupyter/issues/607 is fixed.
+(defadvice! +jupyter-org--results-drawer-pre-blank-a (drawer)
+  :filter-return #'jupyter-org-results-drawer
+  (org-element-put-property drawer :pre-blank 0))
+
 ;; claude-code
 (use-package! claude-code-ide
   :bind ("C-c C-'" . claude-code-ide-menu)

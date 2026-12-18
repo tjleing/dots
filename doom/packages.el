@@ -56,6 +56,7 @@
 (package! org-super-agenda)
 (package! org-roam-ui)
 (package! gptel)
+(package! code-cells)
 (package! claude-code-ide
   :recipe (:host github :repo "manzaltu/claude-code-ide.el"))
 
