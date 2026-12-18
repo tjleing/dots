@@ -153,6 +153,21 @@
     (when (zerop (buffer-size))
       (insert "{\"cells\": [], \"metadata\": {\"kernelspec\": {\"display_name\": \"Python 3\", \"language\": \"python\", \"name\": \"python3\"}}, \"nbformat\": 4, \"nbformat_minor\": 5}"))))
 
+;; Make the REPL read like a notebook.  By default, evaluating from a script
+;; flashes the last expression's value in the echo area, sends plots to a
+;; *jupyter-display* popup, and shows rich-only results such as graphviz
+;; graphs as their text repr.  With echo on, each evaluation becomes a REPL
+;; cell with Out[n], inline PNG/SVG output included.  Output only goes to the
+;; REPL, so make sure it's on screen.
+(after! jupyter-repl
+  (setq jupyter-repl-echo-eval-p t)
+  (defadvice! +jupyter-repl-show-on-eval-a (&rest _)
+    :before #'jupyter-eval-string
+    (when (cl-typep jupyter-current-client 'jupyter-repl-client)
+      (let ((repl (oref jupyter-current-client buffer)))
+        (unless (get-buffer-window repl 'visible)
+          (display-buffer repl '(nil (inhibit-same-window . t))))))))
+
 ;; Org 9.8 requires :pre-blank on drawers, which emacs-jupyter's RESULTS drawer
 ;; lacks, so inserting results fails with (wrong-type-argument wholenump nil).
 ;; Drop once https://github.com/emacs-jupyter/jupyter/issues/607 is fixed.

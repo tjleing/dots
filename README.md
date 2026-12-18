@@ -49,7 +49,8 @@ In an org file:
 
 For a `.py`/`.ipynb` buffer: `M-x jupyter-run-repl`, then
 `M-x jupyter-repl-associate-buffer`. `C-c C-c` evaluates the cell and
-`M-n`/`M-p` move between cells.
+`M-n`/`M-p` move between cells. Evaluated cells are echoed into the REPL,
+which shows their output (last-expression values, plots, graphviz) inline.
 
 ### Jai
 
