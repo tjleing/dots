@@ -143,7 +143,15 @@
         "M-p" #'code-cells-backward-cell
         "M-n" #'code-cells-forward-cell
         "C-c C-c" #'code-cells-eval
-        [remap jupyter-eval-line-or-region] #'code-cells-eval))
+        [remap jupyter-eval-line-or-region] #'code-cells-eval)
+
+  ;; code-cells reads the major mode from the notebook's kernelspec, so a new
+  ;; (empty) .ipynb fails with (search-failed "{") and lands in
+  ;; fundamental-mode.  Seed it with an empty Python notebook instead.
+  (defadvice! +code-cells-seed-empty-notebook-a (&rest _)
+    :before #'code-cells-convert-ipynb
+    (when (zerop (buffer-size))
+      (insert "{\"cells\": [], \"metadata\": {\"kernelspec\": {\"display_name\": \"Python 3\", \"language\": \"python\", \"name\": \"python3\"}}, \"nbformat\": 4, \"nbformat_minor\": 5}"))))
 
 ;; Org 9.8 requires :pre-blank on drawers, which emacs-jupyter's RESULTS drawer
 ;; lacks, so inserting results fails with (wrong-type-argument wholenump nil).
